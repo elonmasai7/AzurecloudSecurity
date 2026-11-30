@@ -1,0 +1,51 @@
+# Weekly Prowler SOC 2 scan of the live subscription. Results are uploaded as a
+# build artifact: a dated, repeatable evidence trail. Skipped until configured.
+# Setup: docs/ci-setup.md
+name: compliance-scan
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  prowler:
+    name: Prowler SOC 2
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Prowler
+        run: pip install --no-cache-dir prowler
+
+      - name: Scan
+        run: |
+          set +e
+          prowler azure --az-cli-auth \
+            --subscription-ids "${{ vars.AZURE_SUBSCRIPTION_ID }}" \
+            --compliance soc2_azure \
+            --output-directory reports/ci
+          rc=$?
+          # Exit code 3 means "scan completed, some checks failed".
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then exit "$rc"; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prowler-soc2-${{ github.run_id }}
+          path: reports/ci
+          retention-days: 90

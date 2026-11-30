@@ -1,0 +1,35 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.tfplan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# NOTE: .terraform.lock.hcl is intentionally committed (provider pinning).
+
+# Local scan output (curated copies live in reports/before and reports/after)
+output/
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+.checkov/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Backend settings are environment-specific and kept out of version control
+backend.hcl

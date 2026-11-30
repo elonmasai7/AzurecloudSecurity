@@ -1,0 +1,69 @@
+# Speculative plan on pull requests, authenticated with OIDC (no stored secrets).
+# Skipped automatically until the repository variables below are configured.
+# Setup: docs/ci-setup.md
+name: plan
+
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+      - "environments/**"
+      - ".github/workflows/plan.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: plan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VERSION: "1.9.8"
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  plan:
+    name: Plan (${{ matrix.environment }})
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, prod]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Init
+        run: |
+          terraform -chdir=environments/${{ matrix.environment }} init -input=false \
+            -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=azure-soc2/${{ matrix.environment }}.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      - name: Plan
+        run: |
+          terraform -chdir=environments/${{ matrix.environment }} plan \
+            -input=false -lock-timeout=120s -no-color \
+            -var="subscription_id=${{ vars.AZURE_SUBSCRIPTION_ID }}" | tee plan.txt
+
+      - name: Publish plan summary
+        if: always()
+        run: |
+          {
+            echo "### Plan: ${{ matrix.environment }}"
+            echo '```'
+            tail -n 60 plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

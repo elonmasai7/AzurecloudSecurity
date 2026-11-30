@@ -1,0 +1,33 @@
+# Checkov configuration. Every skip below is a deliberate, documented decision.
+# Review this list whenever the architecture changes.
+framework:
+  - terraform
+directory:
+  - .
+quiet: true
+compact: true
+skip-check:
+  # Customer-managed keys for storage encryption: out of scope for this baseline.
+  # Platform-managed keys plus infrastructure (double) encryption are used instead.
+  - CKV2_AZURE_1
+  - CKV2_AZURE_18
+  # Storage SAS expiration policy: no SAS tokens are issued by this baseline.
+  - CKV2_AZURE_41
+  # Key Vault holds no keys or secrets in this baseline, so expiry checks do not apply.
+  - CKV_AZURE_40
+  - CKV_AZURE_41
+  - CKV_AZURE_42
+  # Private endpoints: present and wired in modules/baseline (module.storage_private_endpoint
+  # and module.key_vault_private_endpoint). Checkov cannot resolve a resource ID passed
+  # across a module boundary, so it reports these two checks as failed.
+  - CKV2_AZURE_33
+  - CKV2_AZURE_32
+  # Queue logging: satisfied by azurerm_monitor_diagnostic_setting.queue. The check
+  # only recognises the legacy in-resource queue_properties block, which makes the
+  # provider call the storage data plane and fails when public access is disabled.
+  - CKV_AZURE_33
+  # Blob read logging on the Terraform state container: satisfied by
+  # azurerm_monitor_diagnostic_setting.state_blob (StorageRead/Write/Delete to Log
+  # Analytics). The check only recognises the legacy
+  # azurerm_log_analytics_storage_insights resource.
+  - CKV2_AZURE_21

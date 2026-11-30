@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored).
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+location             = "westeurope"
+allowed_ip_addresses = ["203.0.113.10"] # curl -s https://api.ipify.org

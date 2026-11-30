@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: terraform
+    directories:
+      - /bootstrap
+      - /environments/dev
+      - /environments/prod
+      - /modules/baseline
+      - /modules/key-vault
+      - /modules/monitoring
+      - /modules/networking
+      - /modules/policy
+      - /modules/private-endpoint
+      - /modules/storage
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"

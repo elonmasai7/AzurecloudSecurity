@@ -1,0 +1,7 @@
+# Copy to backend.hcl (git-ignored). Run `terraform output backend_hcl` in
+# ../../bootstrap to generate these values.
+resource_group_name  = "rg-tfstate-soc2"
+storage_account_name = "<from bootstrap output>"
+container_name       = "tfstate"
+key                  = "azure-soc2/prod.tfstate"
+use_azuread_auth     = true
