@@ -6,7 +6,7 @@ terraform {
       source = "hashicorp/azurerm"
       # azurerm_storage_container.storage_account_id (management-plane creation,
       # no data-plane access needed) requires a recent 4.x release.
-      version = ">= 4.40, < 5.0"
+      version = ">= 4.40, < 5.16"
     }
     random = {
       source  = "hashicorp/random"
